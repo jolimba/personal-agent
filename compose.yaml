@@ -1,0 +1,46 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: local-agent-ollama
+    restart: unless-stopped
+
+    ports:
+      - "11434:11434"
+
+    volumes:
+      - ollama_data:/root/.ollama
+
+    environment:
+      - GGML_CUDA_PDL=0
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: local-agent-python
+    working_dir: /app
+
+    depends_on:
+      - ollama
+
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - PYTHONUNBUFFERED=1
+
+    volumes:
+      - .:/app
+
+    stdin_open: true
+    tty: true
+
+volumes:
+  ollama_data:
