@@ -1,5 +1,4 @@
-from personal_agent.agent import Agent
-
+from agent import Agent
 
 def main():
     agent = Agent()

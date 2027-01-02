@@ -2,7 +2,7 @@
 import os
 import ollama
 
-from personal_agent.tools.filesystem import create_directory
+from tools.filesystem import create_directory
 
 
 class Agent:
@@ -15,7 +15,7 @@ class Agent:
             )
         )
 
-        self.model = "qwen2.5:7b-instruct"
+        self.model = "qwen2.5:3b-instruct"
 
         self.messages = [
             {
