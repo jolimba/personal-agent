@@ -6,37 +6,55 @@ The goal is to keep the agent's execution environment local, self-contained, and
 
 ## Quick Start
 
-Clone the repository:
+### Clone the repository
 
 ```bash
 git clone https://github.com/jolimba/personal-agent.git
 cd personal-agent
 ```
 
-Build and start the services:
+### Download the language model
+
+Start Ollama:
 
 ```bash
-docker compose up -d --build
+docker compose up -d ollama
 ```
 
-Download the language model:
+Download the model:
 
 ```bash
-docker compose exec ollama ollama pull qwen2.5:7b-instruct
+docker compose exec ollama ollama pull qwen2.5:3b-instruct
 ```
 
-Run the agent:
+### Run the agent
 
 ```bash
-docker compose up agent
+docker compose run --rm agent python src/main.py
 ```
 
-Stop the services:
+The agent will start an interactive terminal session. Type `exit` or `quit` to close it.
+
+The Ollama service starts automatically when needed through Docker Compose.
+
+### Stop the services
+
+To stop Ollama and remove the running containers:
 
 ```bash
 docker compose down
 ```
 
-These commands work on both Linux and Windows, provided Docker Compose is installed and configured.
+Downloaded models and persistent Docker volumes are preserved.
+
+## Development
+
+The project uses:
+
+- **Python** for the agent implementation.
+- **Ollama** for running local language models.
+- **Docker Compose** for managing the execution environment.
+
+These commands work on both Linux and Windows, provided Docker and Docker Compose are installed and configured.
 
 The project is currently under development.
