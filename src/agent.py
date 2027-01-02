@@ -1,32 +1,9 @@
+
 import os
 import ollama
 
 from personal_agent.tools.filesystem import create_directory
 
-
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "create_directory",
-            "description": "Cria um diretório dentro do workspace.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "description": "Nome do diretório."
-                    }
-                },
-                "required": ["name"]
-            }
-        }
-    }
-]
-
-available_functions = {
-    "create_directory": create_directory
-}
 
 class Agent:
 
@@ -51,9 +28,30 @@ class Agent:
             }
         ]
 
-        # Registry of available functions
-        self.tools = tools
+        # Tool definitions sent to the model
+        self.tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": "create_directory",
+                    "description": (
+                        "Creates a directory inside the workspace."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "description": "Name of the directory."
+                            }
+                        },
+                        "required": ["name"]
+                    }
+                }
+            }
+        ]
 
+        # Registry of executable Python functions
         self.available_functions = {
             "create_directory": create_directory
         }
@@ -66,7 +64,9 @@ class Agent:
         })
 
         # Allow multiple tool calls, with a safety limit
-        for _ in range(5):
+        max_iterations = 5
+
+        for iteration in range(max_iterations + 1):
 
             response = self.client.chat(
                 model=self.model,
@@ -80,7 +80,11 @@ class Agent:
 
             # No more tools requested: return the model response
             if not tool_calls:
-                return response.message.content
+                return response.message.content or ""
+
+            # Prevent additional tool executions after the limit
+            if iteration == max_iterations:
+                return "Maximum tool execution limit reached."
 
             # Execute requested functions
             for tool_call in tool_calls:
@@ -94,10 +98,15 @@ class Agent:
 
                 if function is None:
                     result = "Unknown function."
-                else:
-                    result = function(**arguments)
 
-                # Send the function result back to ollama
+                else:
+                    try:
+                        result = function(**arguments)
+
+                    except Exception as error:
+                        result = f"Tool execution error: {error}"
+
+                # Send the function result back to Ollama
                 self.messages.append({
                     "role": "tool",
                     "tool_name": function_name,
