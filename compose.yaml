@@ -35,7 +35,6 @@ services:
     environment:
       - OLLAMA_HOST=http://ollama:11434
       - PYTHONUNBUFFERED=1
-      - CUDA_VISIBLE_DEVICES=-1
 
     volumes:
       - .:/app

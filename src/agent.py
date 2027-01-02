@@ -15,7 +15,7 @@ class Agent:
             )
         )
 
-        self.model = "qwen2.5:3b-instruct"
+        self.model = "qwen2.5:7b-instruct"
 
         self.messages = [
             {

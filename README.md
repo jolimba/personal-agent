@@ -24,7 +24,7 @@ docker compose up -d ollama
 Download the model:
 
 ```bash
-docker compose exec ollama ollama pull qwen2.5:3b-instruct
+docker compose exec ollama ollama pull qwen2.5:7b-instruct
 ```
 
 ### Run the agent
